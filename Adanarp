@@ -1,0 +1,504 @@
+-- ============================================================
+-- ADANA ROL LİTE - ESP + HITBOX v2 (MODERN MENÜ)
+-- Delta Executor uyumlu | Mobil
+-- ============================================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- ==================== AYARLAR ====================
+local Config = {
+    ESP_Enabled = true,
+    Hitbox_Enabled = false,
+    Hitbox_Visible = false,
+    Hitbox_Size = 10,
+    Show_Health = true,
+    Show_Name = true,
+}
+
+-- ==================== GUI ====================
+local function makeGui(name)
+    local gui = Instance.new("ScreenGui")
+    gui.Name = name
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
+    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    local ok = pcall(function() gui.Parent = game:GetService("CoreGui") end)
+    if not ok or not gui.Parent then
+        gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    end
+    return gui
+end
+
+local ScreenGui = makeGui("AdanaMenu")
+local ESP_Folder = Instance.new("Folder")
+ESP_Folder.Name = "AdanaESP"
+ESP_Folder.Parent = ScreenGui
+
+-- ==================== BİLDİRİM ====================
+local Notif = Instance.new("Frame")
+Notif.Size = UDim2.new(0, 280, 0, 48)
+Notif.Position = UDim2.new(0.5, -140, 0, -60)
+Notif.BackgroundColor3 = Color3.fromRGB(30, 32, 40)
+Notif.BorderSizePixel = 0
+Notif.Parent = ScreenGui
+local NCorner = Instance.new("UICorner"); NCorner.CornerRadius = UDim.new(0, 12); NCorner.Parent = Notif
+local NStroke = Instance.new("UIStroke")
+NStroke.Color = Color3.fromRGB(255, 190, 60)
+NStroke.Thickness = 1.5
+NStroke.Transparency = 0.3
+NStroke.Parent = Notif
+
+local NLabel = Instance.new("TextLabel")
+NLabel.Size = UDim2.new(1, -20, 1, 0)
+NLabel.Position = UDim2.new(0, 20, 0, 0)
+NLabel.BackgroundTransparency = 1
+NLabel.Text = "✔  Adana Script Yüklendi"
+NLabel.TextColor3 = Color3.fromRGB(255, 220, 130)
+NLabel.Font = Enum.Font.GothamBold
+NLabel.TextSize = 15
+NLabel.TextXAlignment = Enum.TextXAlignment.Left
+NLabel.Parent = Notif
+
+TweenService:Create(Notif, TweenInfo.new(0.5, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+    {Position = UDim2.new(0.5, -140, 0, 20)}):Play()
+task.delay(3.5, function()
+    local t = TweenService:Create(Notif, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.In),
+        {Position = UDim2.new(0.5, -140, 0, -70)})
+    t:Play()
+    t.Completed:Wait()
+    Notif:Destroy()
+end)
+
+-- ==================== AÇMA BUTONU ====================
+local OpenBtn = Instance.new("TextButton")
+OpenBtn.Name = "OpenBtn"
+OpenBtn.Size = UDim2.new(0, 56, 0, 56)
+OpenBtn.Position = UDim2.new(0, 18, 0.35, 0)
+OpenBtn.BackgroundColor3 = Color3.fromRGB(255, 185, 45)
+OpenBtn.Text = "⚙"
+OpenBtn.TextColor3 = Color3.fromRGB(20, 20, 25)
+OpenBtn.Font = Enum.Font.GothamBold
+OpenBtn.TextSize = 28
+OpenBtn.AutoButtonColor = false
+OpenBtn.Active = true
+OpenBtn.Draggable = true
+OpenBtn.Parent = ScreenGui
+local OCorner = Instance.new("UICorner"); OCorner.CornerRadius = UDim.new(1, 0); OCorner.Parent = OpenBtn
+local OStroke = Instance.new("UIStroke")
+OStroke.Color = Color3.fromRGB(255, 220, 130)
+OStroke.Thickness = 2
+OStroke.Transparency = 0.4
+OStroke.Parent = OpenBtn
+
+-- ==================== ANA MENÜ ====================
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "Main"
+MainFrame.Size = UDim2.new(0, 340, 0, 480)
+MainFrame.Position = UDim2.new(0.5, -170, 0.5, -240)
+MainFrame.BackgroundColor3 = Color3.fromRGB(22, 24, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+
+local MCorner = Instance.new("UICorner"); MCorner.CornerRadius = UDim.new(0, 14); MCorner.Parent = MainFrame
+local MStroke = Instance.new("UIStroke")
+MStroke.Color = Color3.fromRGB(255, 190, 60)
+MStroke.Thickness = 1.5
+MStroke.Transparency = 0.4
+MStroke.Parent = MainFrame
+
+-- ÜST BAŞLIK (Gradient)
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 62)
+Header.BackgroundColor3 = Color3.fromRGB(255, 185, 45)
+Header.BorderSizePixel = 0
+Header.Parent = MainFrame
+local HCorner = Instance.new("UICorner"); HCorner.CornerRadius = UDim.new(0, 14); HCorner.Parent = Header
+
+local HGrade = Instance.new("UIGradient")
+HGrade.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 165, 0)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 210, 80)),
+}
+HGrade.Rotation = 35
+HGrade.Parent = Header
+
+local HTitle = Instance.new("TextLabel")
+HTitle.Size = UDim2.new(1, -90, 1, 0)
+HTitle.Position = UDim2.new(0, 18, 0, 0)
+HTitle.BackgroundTransparency = 1
+HTitle.Text = "ADANA ROL LİTE"
+HTitle.TextColor3 = Color3.fromRGB(25, 20, 5)
+HTitle.Font = Enum.Font.GothamBlack
+HTitle.TextSize = 22
+HTitle.TextXAlignment = Enum.TextXAlignment.Left
+HTitle.Parent = Header
+
+local HSub = Instance.new("TextLabel")
+HSub.Size = UDim2.new(1, -90, 0, 16)
+HSub.Position = UDim2.new(0, 18, 0, 38)
+HSub.BackgroundTransparency = 1
+HSub.Text = "ESP • HITBOX  |  v2.0"
+HSub.TextColor3 = Color3.fromRGB(60, 45, 10)
+HSub.Font = Enum.Font.GothamMedium
+HSub.TextSize = 11
+HSub.TextXAlignment = Enum.TextXAlignment.Left
+HSub.Parent = Header
+
+-- Kapat
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 32, 0, 32)
+CloseBtn.Position = UDim2.new(1, -44, 0, 15)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(25, 20, 5)
+CloseBtn.Text = "✕"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 220, 130)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 14
+CloseBtn.AutoButtonColor = false
+CloseBtn.Parent = Header
+local CCorner = Instance.new("UICorner"); CCorner.CornerRadius = UDim.new(1, 0); CCorner.Parent = CloseBtn
+
+-- Aç/kapa animasyonu
+local function setMenu(vis)
+    if vis then
+        MainFrame.Visible = true
+        MainFrame.Size = UDim2.new(0, 340, 0, 0)
+        TweenService:Create(MainFrame, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+            {Size = UDim2.new(0, 340, 0, 480)}):Play()
+    else
+        local t = TweenService:Create(MainFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quart, Enum.EasingDirection.In),
+            {Size = UDim2.new(0, 340, 0, 0)})
+        t:Play()
+        t.Completed:Wait()
+        MainFrame.Visible = false
+    end
+end
+
+OpenBtn.MouseButton1Click:Connect(function() setMenu(not MainFrame.Visible) end)
+CloseBtn.MouseButton1Click:Connect(function() setMenu(false) end)
+
+-- ==================== SCROLL ALANI ====================
+local Scroll = Instance.new("ScrollingFrame")
+Scroll.Size = UDim2.new(1, -20, 1, -75)
+Scroll.Position = UDim2.new(0, 10, 0, 70)
+Scroll.BackgroundTransparency = 1
+Scroll.BorderSizePixel = 0
+Scroll.ScrollBarThickness = 3
+Scroll.ScrollBarImageColor3 = Color3.fromRGB(255, 185, 45)
+Scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+Scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Scroll.Parent = MainFrame
+
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0, 6)
+Layout.SortOrder = Enum.SortOrder.LayoutOrder
+Layout.Parent = Scroll
+
+-- ==================== BÖLÜM BAŞLIĞI ====================
+local function SectionHeader(text)
+    local f = Instance.new("Frame")
+    f.Size = UDim2.new(1, 0, 0, 26)
+    f.BackgroundTransparency = 1
+    f.LayoutOrder = 0
+    f.Parent = Scroll
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -8, 1, 0)
+    lbl.Position = UDim2.new(0, 8, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = "▸  " .. text
+    lbl.TextColor3 = Color3.fromRGB(255, 190, 60)
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextSize = 12
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent = f
+end
+
+-- ==================== TOGGLE SWITCH ====================
+local orderIdx = 0
+local function Toggle(text, getter, setter)
+    orderIdx = orderIdx + 1
+
+    local Row = Instance.new("Frame")
+    Row.Size = UDim2.new(1, 0, 0, 44)
+    Row.BackgroundColor3 = Color3.fromRGB(32, 35, 44)
+    Row.BorderSizePixel = 0
+    Row.LayoutOrder = orderIdx
+    Row.Parent = Scroll
+    local rc = Instance.new("UICorner"); rc.CornerRadius = UDim.new(0, 10); rc.Parent = Row
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -70, 1, 0)
+    lbl.Position = UDim2.new(0, 14, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = text
+    lbl.TextColor3 = Color3.fromRGB(230, 230, 235)
+    lbl.Font = Enum.Font.GothamMedium
+    lbl.TextSize = 14
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent = Row
+
+    local Switch = Instance.new("TextButton")
+    Switch.Size = UDim2.new(0, 46, 0, 24)
+    Switch.Position = UDim2.new(1, -58, 0.5, -12)
+    Switch.BackgroundColor3 = getter() and Color3.fromRGB(60, 200, 100) or Color3.fromRGB(55, 60, 72)
+    Switch.Text = ""
+    Switch.AutoButtonColor = false
+    Switch.Parent = Row
+    local sc = Instance.new("UICorner"); sc.CornerRadius = UDim.new(1, 0); sc.Parent = Switch
+
+    local Knob = Instance.new("Frame")
+    Knob.Size = UDim2.new(0, 18, 0, 18)
+    Knob.Position = getter() and UDim2.new(1, -21, 0.5, -9) or UDim2.new(0, 3, 0.5, -9)
+    Knob.BackgroundColor3 = Color3.fromRGB(245, 245, 250)
+    Knob.Parent = Switch
+    local kc = Instance.new("UICorner"); kc.CornerRadius = UDim.new(1, 0); kc.Parent = Knob
+
+    Switch.MouseButton1Click:Connect(function()
+        setter(not getter())
+        if getter() then
+            TweenService:Create(Switch, TweenInfo.new(0.18), {BackgroundColor3 = Color3.fromRGB(60, 200, 100)}):Play()
+            TweenService:Create(Knob, TweenInfo.new(0.18, Enum.EasingStyle.Quart),
+                {Position = UDim2.new(1, -21, 0.5, -9)}):Play()
+        else
+            TweenService:Create(Switch, TweenInfo.new(0.18), {BackgroundColor3 = Color3.fromRGB(55, 60, 72)}):Play()
+            TweenService:Create(Knob, TweenInfo.new(0.18, Enum.EasingStyle.Quart),
+                {Position = UDim2.new(0, 3, 0.5, -9)}):Play()
+        end
+    end)
+end
+
+-- ==================== BOYUT AYAR SATIRI ====================
+local function SizeRow()
+    orderIdx = orderIdx + 1
+    local Row = Instance.new("Frame")
+    Row.Size = UDim2.new(1, 0, 0, 52)
+    Row.BackgroundColor3 = Color3.fromRGB(32, 35, 44)
+    Row.BorderSizePixel = 0
+    Row.LayoutOrder = orderIdx
+    Row.Parent = Scroll
+    local rc = Instance.new("UICorner"); rc.CornerRadius = UDim.new(0, 10); rc.Parent = Row
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -140, 0, 20)
+    lbl.Position = UDim2.new(0, 14, 0, 6)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = "Hitbox Boyutu"
+    lbl.TextColor3 = Color3.fromRGB(230, 230, 235)
+    lbl.Font = Enum.Font.GothamMedium
+    lbl.TextSize = 13
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent = Row
+
+    local valLbl = Instance.new("TextLabel")
+    valLbl.Size = UDim2.new(1, -140, 0, 16)
+    valLbl.Position = UDim2.new(0, 14, 0, 26)
+    valLbl.BackgroundTransparency = 1
+    valLbl.Text = tostring(Config.Hitbox_Size) .. " stud"
+    valLbl.TextColor3 = Color3.fromRGB(255, 190, 60)
+    valLbl.Font = Enum.Font.GothamBold
+    valLbl.TextSize = 12
+    valLbl.TextXAlignment = Enum.TextXAlignment.Left
+    valLbl.Parent = Row
+
+    local minus = Instance.new("TextButton")
+    minus.Size = UDim2.new(0, 32, 0, 32)
+    minus.Position = UDim2.new(1, -106, 0.5, -16)
+    minus.BackgroundColor3 = Color3.fromRGB(55, 60, 72)
+    minus.Text = "−"
+    minus.TextColor3 = Color3.fromRGB(255, 255, 255)
+    minus.Font = Enum.Font.GothamBold
+    minus.TextSize = 20
+    minus.AutoButtonColor = false
+    minus.Parent = Row
+    local mc = Instance.new("UICorner"); mc.CornerRadius = UDim.new(0, 8); mc.Parent = minus
+
+    local plus = Instance.new("TextButton")
+    plus.Size = UDim2.new(0, 32, 0, 32)
+    plus.Position = UDim2.new(1, -40, 0.5, -16)
+    plus.BackgroundColor3 = Color3.fromRGB(255, 185, 45)
+    plus.Text = "+"
+    plus.TextColor3 = Color3.fromRGB(25, 20, 5)
+    plus.Font = Enum.Font.GothamBold
+    plus.TextSize = 20
+    plus.AutoButtonColor = false
+    plus.Parent = Row
+    local pc = Instance.new("UICorner"); pc.CornerRadius = UDim.new(0, 8); pc.Parent = plus
+
+    local function update()
+        valLbl.Text = tostring(Config.Hitbox_Size) .. " stud"
+        if Config.Hitbox_Enabled then
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer then SetHitbox(p, true) end
+            end
+        end
+    end
+
+    minus.MouseButton1Click:Connect(function()
+        Config.Hitbox_Size = math.max(3, Config.Hitbox_Size - 1)
+        update()
+    end)
+    plus.MouseButton1Click:Connect(function()
+        Config.Hitbox_Size = math.min(60, Config.Hitbox_Size + 1)
+        update()
+    end)
+end
+
+-- ==================== ESP (KÜÇÜK, AVATAR YOK) ====================
+local function CreateESP(player)
+    if player == LocalPlayer then return nil end
+    local old = ESP_Folder:FindFirstChild("ESP_" .. player.Name)
+    if old then old:Destroy() end
+
+    local Billboard = Instance.new("BillboardGui")
+    Billboard.Name = "ESP_" .. player.Name
+    Billboard.Size = UDim2.new(0, 110, 0, 36)
+    Billboard.StudsOffset = Vector3.new(0, 2.6, 0)
+    Billboard.AlwaysOnTop = true
+    Billboard.Parent = ESP_Folder
+
+    local NameLabel = Instance.new("TextLabel")
+    NameLabel.Name = "NameLabel"
+    NameLabel.Size = UDim2.new(1, 0, 0, 18)
+    NameLabel.BackgroundTransparency = 1
+    NameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    NameLabel.TextStrokeTransparency = 0.3
+    NameLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+    NameLabel.TextSize = 13
+    NameLabel.Font = Enum.Font.GothamBold
+    NameLabel.Text = player.Name
+    NameLabel.Parent = Billboard
+
+    local HealthBG = Instance.new("Frame")
+    HealthBG.Name = "HealthBG"
+    HealthBG.Size = UDim2.new(0.9, 0, 0, 5)
+    HealthBG.Position = UDim2.new(0.05, 0, 0, 24)
+    HealthBG.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+    HealthBG.BorderSizePixel = 0
+    HealthBG.Parent = Billboard
+    local hc = Instance.new("UICorner"); hc.CornerRadius = UDim.new(1, 0); hc.Parent = HealthBG
+
+    local HealthBar = Instance.new("Frame")
+    HealthBar.Name = "HealthBar"
+    HealthBar.Size = UDim2.new(1, 0, 1, 0)
+    HealthBar.BackgroundColor3 = Color3.fromRGB(0, 220, 80)
+    HealthBar.BorderSizePixel = 0
+    HealthBar.Parent = HealthBG
+    local hbc = Instance.new("UICorner"); hbc.CornerRadius = UDim.new(1, 0); hbc.Parent = HealthBar
+
+    return Billboard
+end
+
+-- ==================== HITBOX ====================
+local OriginalSizes = {}
+
+function SetHitbox(player, enabled)
+    local char = player.Character
+    if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+
+    if enabled then
+        if not OriginalSizes[player] then
+            OriginalSizes[player] = hrp.Size
+        end
+        hrp.Size = Vector3.new(Config.Hitbox_Size, Config.Hitbox_Size, Config.Hitbox_Size)
+        hrp.Transparency = Config.Hitbox_Visible and 0.5 or 1
+        hrp.CanCollide = false
+    else
+        if OriginalSizes[player] then
+            hrp.Size = OriginalSizes[player]
+            OriginalSizes[player] = nil
+        end
+        hrp.Transparency = 1
+    end
+end
+
+-- ==================== DÖNGÜ ====================
+RunService.RenderStepped:Connect(function()
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player == LocalPlayer then continue end
+
+        local char = player.Character
+        local hrp = char and char:FindFirstChild("HumanoidRootPart")
+        local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+        local billboard = ESP_Folder:FindFirstChild("ESP_" .. player.Name)
+
+        if Config.ESP_Enabled and hrp and humanoid and humanoid.Health > 0 then
+            if not billboard then
+                billboard = CreateESP(player)
+            end
+            if billboard then
+                billboard.Adornee = hrp
+                billboard.Enabled = true
+
+                local nameLbl = billboard:FindFirstChild("NameLabel")
+                local healthBG = billboard:FindFirstChild("HealthBG")
+                if nameLbl then nameLbl.Visible = Config.Show_Name end
+                if healthBG then
+                    healthBG.Visible = Config.Show_Health
+                    local hb = healthBG:FindFirstChild("HealthBar")
+                    if hb then
+                        local ratio = math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1)
+                        hb.Size = UDim2.new(ratio, 0, 1, 0)
+                        hb.BackgroundColor3 = Color3.fromRGB(
+                            math.floor(255 * (1 - ratio)),
+                            math.floor(200 * ratio + 50),
+                            40
+                        )
+                    end
+                end
+            end
+        else
+            if billboard then billboard.Enabled = false end
+        end
+
+        if Config.Hitbox_Enabled then
+            SetHitbox(player, true)
+        end
+    end
+end)
+
+-- ==================== MENÜ İÇERİĞİ ====================
+SectionHeader("GÖRSEL (ESP)")
+Toggle("ESP Aç", function() return Config.ESP_Enabled end,
+    function(v) Config.ESP_Enabled = v end)
+Toggle("İsim Göster", function() return Config.Show_Name end,
+    function(v) Config.Show_Name = v end)
+Toggle("Can Barı Göster", function() return Config.Show_Health end,
+    function(v) Config.Show_Health = v end)
+
+SectionHeader("HITBOX")
+Toggle("Hitbox Aç", function() return Config.Hitbox_Enabled end,
+    function(v)
+        Config.Hitbox_Enabled = v
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer then SetHitbox(p, v) end
+        end
+    end)
+Toggle("Hitbox Görünür", function() return Config.Hitbox_Visible end,
+    function(v)
+        Config.Hitbox_Visible = v
+        if Config.Hitbox_Enabled then
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer then SetHitbox(p, true) end
+            end
+        end
+    end)
+SizeRow()
+
+-- ==================== YENİ OYUNCU ====================
+Players.PlayerAdded:Connect(function(p)
+    p.CharacterAdded:Connect(function()
+        task.wait(0.5)
+        if Config.ESP_Enabled then CreateESP(p) end
+    end)
+end)
+
+print("[Adana v2] Yüklendi! Sarı ⚙ butonuna bas.")
